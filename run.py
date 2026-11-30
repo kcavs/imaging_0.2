@@ -5,6 +5,11 @@ from pathlib import Path
 from model import Model
 import os
 import numpy as np
+import tkinter as tk
+from tkinter import filedialog
+from PIL import Image
+from PIL import ImageOps
+
 
 IMAGE_DIR = Path('/Users/kcavalli/Library/CloudStorage/OneDrive-SouthOrangetownCentralSchoolDistrict/datasets')
 H = 224
@@ -29,36 +34,59 @@ if os.path.exists(model_weight_path):
 else:
     raise FileNotFoundError(f"Missing weights file at {model_weight_path}. Run train.py first!")
 
-
 test_path = Path(model.data_dir) / 'test'
 test_dataset = tf.keras.utils.image_dataset_from_directory(
-    str(test_path),
-    image_size=(H, W), 
-    batch_size=batch_size,         
-    label_mode='categorical',
-    shuffle=True,          
-)
+        str(test_path),
+        image_size=(H, W), 
+        batch_size=batch_size,         
+        label_mode='categorical',
+        shuffle=True,          
+    )
 
 categories = sorted(test_dataset.class_names)
 model.class_names = categories 
 print(f"Verified App Class Order Evaluation: {model.class_names}")
+run_type = input("What would you like to test?\n1. Test dataset\n2. Uploaded Image\n3. Nevermind\nEnter here:")
 
-for img_batch, lbl_batch in test_dataset.take(1):
-    images = img_batch[:10]       
-    true_labels = lbl_batch[:10]   
-    break
+if run_type == "1":
+    for img_batch, lbl_batch in test_dataset.take(1):
+        images = img_batch[:10]       
+        true_labels = lbl_batch[:10]   
+        break
 
-predictions = model.predict(tf.convert_to_tensor(images))
-predicted_classes = np.argmax(predictions, axis=-1)
-actual_classes = np.argmax(true_labels.numpy(), axis=-1)
+    predictions = model.predict(tf.convert_to_tensor(images))
+    predicted_classes = np.argmax(predictions, axis=-1)
+    actual_classes = np.argmax(true_labels.numpy(), axis=-1)
 
-print("\n--- AI Model Prediction Results ---")
-for i in range(len(predicted_classes)):
-    p_idx = predicted_classes[i]
-    t_idx = actual_classes[i]
-    print(f"Image {i+1}:")
-    print(f"  Predicted Class: {categories[p_idx]}")
-    print(f"  Actual Class:    {categories[t_idx]}")
-    print("-" * 30)
+    print("\n--- AI Model Prediction Results ---")
+    for i in range(len(predicted_classes)):
+        p_idx = predicted_classes[i]
+        t_idx = actual_classes[i]
+        print(f"Image {i+1}:")
+        print(f"  Predicted Class: {categories[p_idx]}")
+        print(f"  Actual Class:    {categories[t_idx]}")
+        print("-" * 30)
 
-model.grad_cam(images)
+    model.grad_cam(images)
+if run_type== "2":
+    print("Upload an image for evaluation:")
+    root = tk.Tk()
+    root.withdraw()
+
+    file_path = filedialog.askopenfilename(
+        title="Select an Image",
+        filetypes=[("Image files", "*.png *.jpg *.jpeg *.gif *.bmp")]
+    )
+    if file_path:
+        img = Image.open(file_path)
+        print(f"Loaded: {file_path} ({img.size})")
+        resized_img=ImageOps.fit(img, (224,224))
+    else:
+            print("No image selected.")
+
+    prediction = model.predict(tf.convert_to_tensor(resized_img))
+    predicted_class = np.argmax(predictions, axis=-1)
+    print(f"  Predicted Class: {categories[predicted_class]}")
+    model.grad_cam(resized_img)
+else:
+     print("Invalid Selection")

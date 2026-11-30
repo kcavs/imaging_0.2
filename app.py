@@ -6,17 +6,14 @@ import os
 import numpy as np
 from model import Model, categorical_focal_loss
 
-# 1. Page Configuration
 st.set_page_config(page_title="Lung Cancer Classifier & Grad-CAM", layout="wide")
 st.title("Lung Cancer Classification & Grad-CAM Visualization")
 
-# Constants
 IMAGE_DIR = Path('/Users/kcavalli/Library/CloudStorage/OneDrive-SouthOrangetownCentralSchoolDistrict/datasets')
 H, W = 224, 224
 BATCH_SIZE = 32
 MODEL_WEIGHT_PATH = 'lung_cancer.keras'
 
-# 2. Cache the Model (Prevents reloading on every button click)
 @st.cache_resource
 def load_trained_model():
     model = Model(IMAGE_DIR, H, W, BATCH_SIZE)
@@ -34,7 +31,6 @@ def load_trained_model():
     
     return model
 
-# Load model with a loading spinner
 try:
     with st.spinner("Loading pre-trained model weights..."):
         model = load_trained_model()
@@ -42,7 +38,6 @@ except Exception as e:
     st.error(str(e))
     st.stop()
 
-# 3. Load Test Dataset
 test_path = Path(model.data_dir) / 'test'
 test_dataset = tf.keras.utils.image_dataset_from_directory(
     str(test_path),
@@ -57,7 +52,6 @@ model.class_names = categories
 st.sidebar.header("Controls")
 st.sidebar.write("**Verified Class Order:**", categories)
 
-# Button to grab a new random batch of 10 images
 if st.sidebar.button("Sample New Test Batch (10 Images)", type="primary") or "images" not in st.session_state:
     for img_batch, lbl_batch in test_dataset.take(1):
         st.session_state.images = img_batch[:10]
@@ -67,14 +61,12 @@ if st.sidebar.button("Sample New Test Batch (10 Images)", type="primary") or "im
 images = st.session_state.images
 true_labels = st.session_state.true_labels
 
-# 4. Run Predictions
 predictions = model.predict(tf.convert_to_tensor(images))
 predicted_classes = np.argmax(predictions, axis=-1)
 actual_classes = np.argmax(true_labels.numpy(), axis=-1)
 
-# 5. Display Text Predictions in a Clean Grid
 st.subheader("AI Model Prediction Results")
-cols = st.columns(5)  # 5 columns x 2 rows = 10 images
+cols = st.columns(5)  
 
 for i in range(len(predicted_classes)):
     p_idx = predicted_classes[i]
@@ -91,17 +83,10 @@ for i in range(len(predicted_classes)):
 
 st.divider()
 
-# 6. Display Grad-CAM Results
 st.subheader("Grad-CAM Heatmap Visualizations")
 with st.spinner("Generating Grad-CAM heatmaps..."):
-    # Clear any old plots in memory
     plt.close('all')
-    
-    # Run your Grad-CAM function
     fig = model.grad_cam(images)
-    
-    # Fallback in case model.grad_cam() creates a figure without returning it
     if fig is None:
         fig = plt.gcf()
-        
     st.pyplot(fig)
