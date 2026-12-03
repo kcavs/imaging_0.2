@@ -124,6 +124,13 @@ class Model:
     def predict(self, data, steps=1):
         if self.keras_model is None:
             raise ValueError("The neural network hasn't been compiled yet. Run model.comp() first!")
+        
+        if not hasattr(data, "ndim"):
+            data = np.array(data, dtype=np.float32)
+
+        if data.ndim == 3:
+            data = tf.expand_dims(data, axis=0)
+
         return self.keras_model.predict(data, steps=steps)
     
     def fit(self, epochs):
@@ -170,10 +177,19 @@ class Model:
             callbacks=callbacks        
         )
         return history
+    
     def grad_cam(self, imgs, intensity=0.5, res=224):
         if self.keras_model is None:
             raise ValueError("The neural network hasn't been compiled yet!")
-        
+       
+        if not hasattr(imgs, "ndim"):
+            imgs = np.array(imgs, dtype=np.float32)
+        else:
+            imgs = tf.cast(imgs, tf.float32)
+
+        if imgs.ndim == 3:
+            imgs = tf.expand_dims(imgs, axis=0)
+       
         target_layer_name = None
         for layer in reversed(self.keras_model.layers):
             if "add" in layer.name.lower():

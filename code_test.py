@@ -1,20 +1,13 @@
-import tkinter as tk
-from tkinter import filedialog
-from PIL import Image
+import streamlit as st
 
-# Create and immediately hide the root tkinter window
-root = tk.Tk()
-root.withdraw()
-
-# Open the file selection dialog
-file_path = filedialog.askopenfilename(
-    title="Select an Image",
-    filetypes=[("Image files", "*.png *.jpg *.jpeg *.gif *.bmp")]
+st.set_page_config(
+    page_title="Ex-stream-ly Cool App",
+    page_icon="🧊",
+    layout="wide",
+    initial_sidebar_state="expanded",
+    menu_items={
+        'Get Help': 'https://www.extremelycoolapp.com/help',
+        'Report a bug': "https://www.extremelycoolapp.com/bug",
+        'About': "# This is a header. This is an *extremely* cool app!"
+    }
 )
-
-if file_path:
-    img = Image.open(file_path)
-    print(f"Loaded: {file_path} ({img.size})")
-    img.show()
-else:
-    print("No image selected.")
