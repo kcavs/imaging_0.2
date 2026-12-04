@@ -76,6 +76,7 @@ actual_classes = np.argmax(true_labels.numpy(), axis=-1)
 
 st.subheader("AI Model Prediction Results")
 cols = st.columns(5)  
+successes= 0
 
 for i in range(len(predicted_classes)):
     p_idx = predicted_classes[i]
@@ -87,10 +88,21 @@ for i in range(len(predicted_classes)):
         st.markdown(f"**Image {i+1}**")
         if pred_name == actual_name:
             st.success(f"Pred: {pred_name}\n\nActual: {actual_name}")
+            successes += 1
         else:
             st.error(f"Pred: {pred_name}\n\nActual: {actual_name}")
 
 st.divider()
+
+global single_acc
+single_acc = []
+global cum_acc
+cum_acc= []
+single_acc.append(successes)
+if len(cum_acc)>0:
+    cum_acc.append(cum_acc[len(cum_acc)-1]+successes)
+else:
+    cum_acc.append(successes)
 
 st.subheader("Grad-CAM Heatmap Visualizations")
 with st.spinner("Generating Grad-CAM heatmaps..."):

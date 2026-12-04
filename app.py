@@ -21,9 +21,12 @@ def home():
         st.switch_page(random_page)
     if st.button("Upload an Image to Test", use_container_width=True, type="primary"):
             st.switch_page(upload_page)
+    if st.button("Check Accuracy", use_container_width=True, type="primary"):
+                st.switch_page(accuracy_page)
 home_page = st.Page(home, title="Home", default=True)
 random_page = st.Page("app/pages/random_set.py", title="Random Dataset")
 upload_page = st.Page("app/pages/upload_img.py", title="Uploaded Image")
+accuracy_page=st.Page("app/pages/accuracy.py", title="View Accuracy")
 
-pg = st.navigation([home_page, random_page, upload_page])
+pg = st.navigation([home_page, random_page, upload_page, accuracy_page])
 pg.run()
