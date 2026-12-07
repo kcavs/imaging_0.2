@@ -21,6 +21,7 @@ def home():
         st.switch_page(random_page)
     if st.button("Upload an Image to Test", use_container_width=True, type="primary"):
             st.switch_page(upload_page)
+    st.subheader("Statistics:")
     if st.button("Check Accuracy", use_container_width=True, type="primary"):
                 st.switch_page(accuracy_page)
 home_page = st.Page(home, title="Home", default=True)

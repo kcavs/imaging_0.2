@@ -61,11 +61,23 @@ model.class_names = categories
 st.sidebar.header("Controls")
 st.sidebar.write("**Verified Class Order:**", categories)
 
-if st.sidebar.button("Sample New Test Batch (10 Images)", type="primary") or "images" not in st.session_state:
+if "single_acc" not in st.session_state:
+    st.session_state.single_acc = []
+if "cum_acc" not in st.session_state:
+    st.session_state.cum_acc = []
+
+new_batch = False
+if st.sidebar.button("Sample New Test Batch (10 Images)", type="primary", key="sample_batch_btn") or "images" not in st.session_state:
     for img_batch, lbl_batch in test_dataset.take(1):
         st.session_state.images = img_batch[:10]
         st.session_state.true_labels = lbl_batch[:10]
+        new_batch = True
         break
+
+# Stop cleanly if test_dataset had 0 batches
+if "images" not in st.session_state:
+    st.error(f"No images were loaded from {test_path}. Check that the folder contains class subfolders with images.")
+    st.stop()
 
 images = st.session_state.images
 true_labels = st.session_state.true_labels
@@ -92,17 +104,12 @@ for i in range(len(predicted_classes)):
         else:
             st.error(f"Pred: {pred_name}\n\nActual: {actual_name}")
 
-st.divider()
+if new_batch:
+    st.session_state.single_acc.append(successes)
+    prev_cum = st.session_state.cum_acc[-1] if st.session_state.cum_acc else 0
+    st.session_state.cum_acc.append(prev_cum + successes)
 
-global single_acc
-single_acc = []
-global cum_acc
-cum_acc= []
-single_acc.append(successes)
-if len(cum_acc)>0:
-    cum_acc.append(cum_acc[len(cum_acc)-1]+successes)
-else:
-    cum_acc.append(successes)
+st.divider()
 
 st.subheader("Grad-CAM Heatmap Visualizations")
 with st.spinner("Generating Grad-CAM heatmaps..."):
